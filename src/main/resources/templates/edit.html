@@ -1,249 +1,121 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Edit Task - TaskFlow</title>
-
+    <title>Edit task - TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root { --accent: #1f7a55; --accent-dark: #176042; --line: #ccd5d0; }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea, #764ba2);
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             padding: 20px;
+            background: #eff5f1;
+            color: #172033;
+            font: 14px/1.5 "Public Sans", "Segoe UI", Arial, sans-serif;
         }
 
-        .container {
+        main {
             width: 100%;
             max-width: 520px;
-            background: white;
-            padding: 35px;
-            border-radius: 22px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            padding: 32px;
+            background: #fff;
+            border: 1px solid #dfe5e2;
+            border-top: 4px solid var(--accent);
+            border-radius: 12px;
+            box-shadow: 0 20px 48px rgba(24,70,50,0.10);
         }
 
-        .icon {
-            width: 60px;
-            height: 60px;
-            background: #eef0ff;
-            border-radius: 15px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 28px;
-            margin-bottom: 18px;
-        }
+        h1 { font-size: 24px; letter-spacing: -0.02em; }
+        .subtitle { color: #5d677a; margin-bottom: 24px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; }
 
-        h1 {
-            color: #222;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: #777;
-            margin-bottom: 28px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #444;
-        }
-
-        input[type="text"],
-        textarea {
+        .input {
             width: 100%;
-            padding: 13px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            font-size: 15px;
+            margin-bottom: 18px;
+            padding: 11px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        textarea.input { height: 120px; resize: vertical; }
+
+        .input:focus {
             outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(31,122,85,0.18);
         }
 
-        input[type="text"]:focus,
-        textarea:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
-        }
-
-        textarea {
-            height: 120px;
-            resize: vertical;
-        }
-
-        .status-box {
-            background: #f7f8fc;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 22px;
-        }
-
-        .status-label {
+        .check {
             display: flex;
             align-items: center;
             gap: 10px;
+            font-weight: 500;
             cursor: pointer;
         }
 
-        .status-label input {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-        }
+        .check input { width: 17px; height: 17px; accent-color: var(--accent); }
 
         .buttons {
             display: flex;
+            justify-content: flex-end;
             gap: 10px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #dfe5e2;
         }
 
-        .update-btn {
-            flex: 1;
-            border: none;
-            padding: 14px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            font-weight: bold;
-            font-size: 15px;
+        .btn {
+            padding: 10px 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            text-decoration: none;
             cursor: pointer;
         }
 
-        .update-btn:hover {
-            opacity: 0.9;
-        }
+        .btn:hover { background: #f3f7f5; }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn.primary:hover { background: var(--accent-dark); }
 
-        .cancel-btn {
-            flex: 1;
-            text-align: center;
-            padding: 14px;
-            border-radius: 10px;
-            background: #eeeeee;
-            color: #444;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .cancel-btn:hover {
-            background: #dddddd;
-        }
-
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     </style>
-
 </head>
-
 <body>
 
-<div class="container">
+<main>
+    <h1>Edit task</h1>
+    <p class="subtitle">Update the details and status of this task.</p>
 
-    <div class="icon">
-        ✏️
-    </div>
+    <form th:action="@{/update/{id}(id=${task.id})}" method="post">
+        <label for="title">Title</label>
+        <input class="input" type="text" id="title" name="title" th:value="${task.title}" required>
 
-    <h1>Edit Task</h1>
+        <label for="description">Description</label>
+        <textarea class="input" id="description" name="description" required
+                  th:text="${task.description}"></textarea>
 
-    <p class="subtitle">
-        Update your task details and status.
-    </p>
-
-    <form
-            th:action="@{/update/{id}(id=${task.id})}"
-            method="post">
-
-        <div class="form-group">
-
-            <label for="title">
-                Task Title
-            </label>
-
-            <input
-                    type="text"
-                    id="title"
-                    name="title"
-                    th:value="${task.title}"
-                    placeholder="Enter task title"
-                    required>
-
-        </div>
-
-
-        <div class="form-group">
-
-            <label for="description">
-                Description
-            </label>
-
-            <textarea
-                    id="description"
-                    name="description"
-                    placeholder="Enter task description"
-                    required
-                    th:text="${task.description}"></textarea>
-
-        </div>
-
-
-        <div class="status-box">
-
-            <label class="status-label">
-
-                <input
-                        type="checkbox"
-                        name="completed"
-                        value="true"
-                        th:checked="${task.completed}">
-
-                <span>
-                    Mark this task as completed
-                </span>
-
-            </label>
-
-        </div>
-
+        <label class="check">
+            <input type="checkbox" name="completed" value="true" th:checked="${task.completed}">
+            Mark this task as completed
+        </label>
 
         <div class="buttons">
-
-            <a
-                    href="/"
-                    class="cancel-btn">
-
-                Cancel
-
-            </a>
-
-            <button
-                    type="submit"
-                    class="update-btn">
-
-                ✓ Update Task
-
-            </button>
-
+            <a href="/" th:href="@{/}" class="btn">Cancel</a>
+            <button type="submit" class="btn primary">Save changes</button>
         </div>
-
     </form>
-
-</div>
+</main>
 
 </body>
-
 </html>
